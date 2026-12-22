@@ -1,0 +1,63 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Sends Antesala's appointment reminders every five minutes and removes expired demo data.
+
+Parameters:
+  DatabaseUrl:
+    Type: String
+    NoEcho: true
+    Description: PostgreSQL connection string that this function can reach.
+  WebhookUrl:
+    Type: String
+    Default: ''
+    Description: Your SMS or chat provider. Leave empty to only log the reminders.
+  WebhookSecret:
+    Type: String
+    NoEcho: true
+    Default: ''
+
+Resources:
+  Reminders:
+    Type: AWS::Serverless::Function
+    Properties:
+      # Built by `npm run build -w @antesala/api`.
+      CodeUri: ../apps/api/dist/lambda
+      Handler: index.handler
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 60
+      # Two runs never overlap. If they did, SKIP LOCKED would still keep them apart.
+      ReservedConcurrentExecutions: 1
+      Environment:
+        Variables:
+          DATABASE_URL: !Ref DatabaseUrl
+          REMINDER_WEBHOOK_URL: !Ref WebhookUrl
+          REMINDER_WEBHOOK_SECRET: !Ref WebhookSecret
+      Events:
+        EveryFiveMinutes:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(5 minutes)
+            RetryPolicy:
+              MaximumRetryAttempts: 1
+
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${Reminders}
+      RetentionInDays: 14
+
+  Failures:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The reminders function failed.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{ Name: FunctionName, Value: !Ref Reminders }]
+      Statistic: Sum
+      Period: 900
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
