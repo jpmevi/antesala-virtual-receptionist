@@ -79,7 +79,7 @@ The calendar, the chat and the forms work with the keyboard. Appointments on off
 ## Tests
 
 ```bash
-npm test                               # 59 tests, against PostgreSQL
+npm test                               # 62 tests, against PostgreSQL
 npm run build && npm run test:e2e      # whole flows in the browser
 ```
 
@@ -93,7 +93,7 @@ It needs a server and a database, so static hosting such as GitHub Pages is not 
 
 1. Create a PostgreSQL database in Neon.
 2. Import this repository in Vercel and choose `apps/web` as the root directory.
-3. Add `DATABASE_URL` (pooled), `DATABASE_URL_UNPOOLED` (direct, for live updates and migrations) and `SESSION_SECRET`. With a custom domain, add `WEB_ORIGIN` too.
+3. Connect both with Neon's Vercel integration, which sets `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct, for live updates and migrations). Sessions are signed with a key derived from the database password unless you set `SESSION_SECRET`. With a custom domain, add `WEB_ORIGIN` too.
 
 Migrations run on each deploy.
 

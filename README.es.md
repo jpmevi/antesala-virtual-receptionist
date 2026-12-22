@@ -46,7 +46,7 @@ Necesita servidor y base de datos, así que un alojamiento estático como GitHub
 
 1. Crea una base de datos PostgreSQL en Neon.
 2. Importa este repositorio en Vercel y elige `apps/web` como directorio raíz.
-3. Agrega `DATABASE_URL` (con pool), `DATABASE_URL_UNPOOLED` (directa, para la actualización en vivo y las migraciones) y `SESSION_SECRET`.
+3. Conéctalos con la integración de Neon para Vercel, que pone `DATABASE_URL` (con pool) y `DATABASE_URL_UNPOOLED` (directa, para la actualización en vivo y las migraciones). Las sesiones se firman con una clave derivada de la contraseña de la base de datos, salvo que definas `SESSION_SECRET`.
 
 Las migraciones se ejecutan en cada despliegue. La arquitectura, la seguridad, las pruebas y la función de recordatorios se explican en el [README en inglés](README.md#how-it-is-built).
 
