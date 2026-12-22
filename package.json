@@ -1,0 +1,38 @@
+{
+  "name": "antesala-virtual-receptionist",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Virtual receptionist that answers with the business's own information and books appointments on a live calendar.",
+  "author": "Juan Pablo Meza",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,yellow \"npm run dev -w @antesala/api\" \"npm run dev -w @antesala/web\"",
+    "build": "npm run build -w @antesala/api && npm run build -w @antesala/web",
+    "start": "concurrently -k -n api,web \"npm run start -w @antesala/api\" \"npm run start -w @antesala/web\"",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test -w @antesala/api",
+    "test:e2e": "playwright test",
+    "db:migrate": "npm run db:migrate -w @antesala/api",
+    "reminders": "npm run reminders -w @antesala/api"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.28.2"
+    }
+  }
+}
