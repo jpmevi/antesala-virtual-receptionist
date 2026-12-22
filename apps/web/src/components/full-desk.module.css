@@ -1,0 +1,30 @@
+.desk { block-size: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); background: #fff; }
+.desk > header { display: flex; align-items: center; gap: 0.5rem clamp(1rem, 2vw, 2rem); padding: 0 1.25rem; border-block-end: 1px solid var(--line); }
+.name { font-size: 1.375rem; font-weight: 640; letter-spacing: -0.03em; text-decoration: none; padding-block: 0.8rem; }
+.desk h1 { font-size: 1.0625rem; font-weight: 500; letter-spacing: normal; color: var(--slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desk nav { display: flex; gap: 1.35rem; margin-inline-start: auto; align-self: stretch; }
+.desk nav button { padding: 0; border: 0; border-block-end: 2px solid transparent; margin-block-end: -1px; background: none; color: var(--slate); min-block-size: 3.25rem; }
+.desk nav button[aria-current] { color: var(--ink); font-weight: 560; border-color: var(--ink); }
+.kind select { max-inline-size: 100%; min-block-size: 2.75rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+
+.live { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); min-block-size: 0; }
+.live[hidden] { display: none; }
+.live aside { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0.75rem; padding: 0.85rem; background: #fff; border-inline-end: 1px solid var(--line); min-block-size: 0; }
+.live aside ul { overflow-y: auto; }
+.live aside li button { inline-size: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 0.5rem; padding: 0.6rem 0.7rem; border: 0; border-radius: var(--radius); background: none; text-align: start; }
+.live aside li button[aria-current] { background: var(--ground); }
+.live aside strong { font-weight: 560; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live aside time { color: var(--slate); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.live aside span { grid-column: 1 / -1; color: var(--slate); font-size: 0.9375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live aside span[data-waiting] { color: #a43414; font-weight: 560; }
+@media (hover: hover) and (pointer: fine) { .live aside li button:hover { background: var(--ground); } }
+.scroll { overflow-y: auto; min-block-size: 0; }
+
+@media (max-width: 1199px) { .live { grid-template-columns: minmax(0, 1fr); } .live aside { display: none; } }
+@media (max-width: 799px) {
+  .desk > header { flex-wrap: wrap; padding-inline: 1rem; gap: 0 0.75rem; }
+  .desk h1 { display: none; }
+  .kind { margin-inline-start: auto; }
+  .desk nav { order: 3; inline-size: 100%; margin: 0; flex-wrap: wrap; }
+  .desk nav button { min-block-size: 2.75rem; }
+}

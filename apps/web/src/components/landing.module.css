@@ -1,0 +1,54 @@
+.hero { min-block-size: 100svh; display: flex; flex-direction: column; padding: 0 var(--edge) clamp(1.5rem, 3vw, 3rem); background: var(--ground); }
+.header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-block: clamp(0.8rem, 1.6vw, 1.4rem); }
+.name { font-size: 1.5rem; font-weight: 640; letter-spacing: -0.03em; text-decoration: none; }
+.header nav { display: flex; flex-wrap: wrap; gap: clamp(1rem, 2vw, 2rem); }
+.header nav a { text-decoration: none; padding-block: 0.6rem; }
+@media (hover: hover) and (pointer: fine) { .header nav a:hover { text-decoration: underline; } }
+
+.words { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 1.25rem clamp(2rem, 6vw, 7rem); align-items: end; padding-block: clamp(0.75rem, 1.6vw, 2rem) clamp(1.1rem, 1.7vw, 1.75rem); }
+.words h1 { font-size: clamp(2.1rem, 4.4vw, 4.75rem); letter-spacing: -0.034em; line-height: 1.02; max-inline-size: 19ch; }
+.words p { font-size: clamp(1.0625rem, 1.2vw, 1.25rem); max-inline-size: 40ch; }
+.words :global(.button) { margin-block-start: 1rem; }
+
+.kinds { display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
+.kinds label { position: relative; flex: none; cursor: pointer; }
+.kinds input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.kinds span { display: grid; place-items: center; min-block-size: 2.875rem; padding: 0 1.15rem; border-radius: 0.75rem 0.75rem 0 0; color: var(--slate); font-weight: 520; transition: background-color 160ms ease, color 160ms ease; }
+.kinds :checked + span { background: var(--navy); color: #fff; }
+.kinds :focus-visible + span { outline: 2px solid var(--ink); outline-offset: -4px; }
+@media (hover: hover) and (pointer: fine) { .kinds input:not(:checked):hover + span { color: var(--ink); background: #dfe6f0; } }
+.window { flex: none; min-block-size: 32rem; block-size: clamp(32rem, calc(100svh - 21.5rem), 50rem); max-block-size: 50rem; overflow: hidden; border-radius: 0 0.9rem 0.9rem 0.9rem; box-shadow: 0 1px 2px rgb(18 32 58 / 0.1), 0 24px 60px -24px rgb(18 32 58 / 0.28); }
+
+.clash { display: grid; gap: 1.25rem; justify-items: start; }
+.slot { font-size: clamp(1.15rem, 1.6vw, 1.5rem); font-weight: 560; letter-spacing: -0.01em; min-block-size: 1.5em; }
+.clash ul { inline-size: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.clash li { padding: 1.1rem 1.25rem 1.3rem; min-block-size: 8rem; border-radius: 0.8rem; background: var(--ground); display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out); }
+.clash li strong { font-weight: 560; }
+.clash li span { font-size: clamp(1.0625rem, 1.5vw, 1.35rem); line-height: 1.2; }
+.clash li[data-outcome='won'] { background: #14745c; color: #fff; }
+.clash li[data-outcome='lost'] { background: #fbd8cc; }
+
+.answers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem clamp(2rem, 7vw, 8rem); min-block-size: 15rem; align-items: start; }
+.edit { display: grid; gap: 0.65rem; justify-items: start; }
+.edit label { font-weight: 560; }
+.edit textarea { inline-size: 100%; padding: 0.85rem 1rem; border: 1px solid #8795ad; border-radius: 0.7rem; background: #fff; font-size: 1.125rem; line-height: 1.45; resize: vertical; }
+.edit textarea:focus-visible { outline: 2px solid #2f62c9; outline-offset: 1px; }
+.edit [role='alert'] { color: var(--alert); }
+.exchange { padding: clamp(1.25rem, 2.2vw, 2rem); border-radius: 1rem; background: var(--navy); color: #fff; min-block-size: 100%; }
+.exchange dt { color: var(--mist); font-size: 0.9375rem; }
+.exchange dd { font-size: clamp(1.15rem, 1.6vw, 1.5rem); line-height: 1.3; margin-block: 0.25rem 1.35rem; min-block-size: 1.3em; overflow-wrap: anywhere; }
+.exchange dd:last-child { margin-block-end: 0; }
+.exchange [data-empty] { color: var(--mist); }
+
+.nightLead { font-size: clamp(1.25rem, 1.9vw, 1.75rem); font-weight: 520; line-height: 1.25; letter-spacing: -0.015em; margin-block-end: 2.25rem; max-inline-size: 38ch; }
+.nightEmpty { min-block-size: 26rem; }
+
+@media (max-width: 799px) {
+  .wide { display: none; }
+  .hero { padding-inline: 0; }
+  .header, .words { padding-inline: var(--edge); }
+  .words { grid-template-columns: minmax(0, 1fr); }
+  .kinds { padding-inline: var(--edge); }
+  .window { border-radius: 0; block-size: min(42rem, 86svh); min-block-size: 30rem; flex: none; }
+  .answers { grid-template-columns: minmax(0, 1fr); }
+}
