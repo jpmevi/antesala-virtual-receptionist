@@ -1,0 +1,13 @@
+.split { display: grid; grid-template-columns: minmax(20rem, 5fr) minmax(0, 9fr); block-size: 100%; min-block-size: 0; overflow: hidden; }
+.split > section { block-size: 100%; }
+.switch { display: none; }
+.failure { block-size: 100%; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 2rem; text-align: center; background: #fff; }
+@media (max-width: 799px) {
+  .split { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .switch { display: grid; grid-template-columns: 1fr 1fr; background: var(--navy); padding: 0.4rem 0.4rem 0; gap: 0.25rem; }
+  .switch button { min-block-size: 2.75rem; border: 0; border-radius: var(--radius) var(--radius) 0 0; background: none; color: var(--mist); font-weight: 550; }
+  .switch button[aria-pressed='true'] { background: var(--navy-raised); color: #fff; }
+  .switch span { display: inline-block; margin-inline-start: 0.45rem; inline-size: 0.65rem; block-size: 0.65rem; border-radius: 50%; background: var(--coral); overflow: hidden; text-indent: 1rem; white-space: nowrap; }
+  .split[data-side='calendar'] .switch button[aria-pressed='true'] { background: #fff; color: var(--ink); }
+  .split[data-side='chat'] > section:last-of-type, .split[data-side='calendar'] > section:first-of-type { display: none; }
+}

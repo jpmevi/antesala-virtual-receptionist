@@ -1,0 +1,27 @@
+.panel { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 2.25rem clamp(2rem, 5vw, 5rem); padding: clamp(1.5rem, 3vw, 2.75rem) var(--edge) 0; align-items: start; min-block-size: 30rem; }
+.panel > header { grid-column: 1 / -1; }
+.panel h2 { font-size: clamp(1.5rem, 2.6vw, 2.35rem); }
+.panel > header p { margin-block-start: 0.5rem; color: var(--slate); font-size: 1.0625rem; }
+.panel h3 { font-size: 1.125rem; margin-block-end: 0.9rem; }
+.panel input:not([type='checkbox']), .panel textarea { inline-size: 100%; min-block-size: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid #8795ad; border-radius: var(--radius); background: #fff; font-size: 1rem; }
+.panel textarea { resize: vertical; field-sizing: content; line-height: 1.4; }
+.panel :is(input, textarea):focus-visible { outline: 2px solid #2f62c9; outline-offset: 1px; }
+.facts { display: grid; gap: 1.5rem; margin-block-end: 1.25rem; }
+.facts li { display: grid; gap: 0.4rem; }
+.facts input { font-weight: 560; }
+.facts button { justify-self: start; min-block-size: 2.25rem; padding: 0; border: 0; background: none; color: var(--slate); text-decoration: underline; text-underline-offset: 0.22em; text-decoration-thickness: 1px; font-size: 0.9375rem; }
+.side { display: grid; gap: 2.5rem; }
+.side table { inline-size: 100%; border-collapse: collapse; }
+.side th { font-weight: 400; text-align: start; padding: 0.3rem 0.75rem 0.3rem 0; }
+.side thead th { color: var(--slate); font-size: 0.9375rem; }
+.side td { inline-size: 6.5rem; padding: 0.3rem 0 0.3rem 0.5rem; }
+.hours li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 3.35rem; }
+.hours label { display: flex; align-items: center; gap: 0.7rem; min-block-size: 2.75rem; cursor: pointer; }
+.hours label input { inline-size: 1.2rem; block-size: 1.2rem; accent-color: var(--ink); margin: 0; }
+.hours span { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.hours input[type='time'] { min-inline-size: 7rem; }
+.hours .closed { display: block; color: var(--slate); }
+.panel > footer { grid-column: 1 / -1; position: sticky; inset-block-end: 0; display: flex; align-items: center; justify-content: flex-end; gap: 1.25rem; margin-inline: calc(var(--edge) * -1); padding: 0.85rem var(--edge); background: #fff; border-block-start: 1px solid var(--line); }
+.panel > footer [data-alert] { color: var(--alert); }
+@media (max-width: 899px) { .panel { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 420px) { .hours li { flex-wrap: wrap; } .hours span { inline-size: 100%; } .side td { inline-size: 5.25rem; } }

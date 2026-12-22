@@ -1,0 +1,14 @@
+.dialog { inline-size: min(27rem, calc(100vw - 2rem)); max-block-size: calc(100dvh - 2rem); padding: 0; border: 0; border-radius: 0.9rem; background: #fff; color: var(--ink); opacity: 0; transform: scale(0.97); transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out), overlay 160ms allow-discrete, display 160ms allow-discrete; }
+.dialog[open] { opacity: 1; transform: none; transition-duration: 220ms; }
+.dialog::backdrop { background: rgb(12 22 42 / 0); transition: background-color 180ms ease, overlay 180ms allow-discrete, display 180ms allow-discrete; }
+.dialog[open]::backdrop { background: rgb(12 22 42 / 0.45); }
+@starting-style {
+  .dialog[open] { opacity: 0; transform: scale(0.97); }
+  .dialog[open]::backdrop { background: rgb(12 22 42 / 0); }
+}
+.body { padding: 1.35rem 1.5rem 1.5rem; display: grid; gap: 1.1rem; }
+.body header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.body h2 { font-size: 1.375rem; overflow-wrap: anywhere; }
+.body header button { flex: none; display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; margin: -0.5rem -0.75rem -0.5rem 0; border: 0; border-radius: 50%; background: none; }
+@media (hover: hover) and (pointer: fine) { .body header button:hover { background: var(--ground); } }
+@media (prefers-reduced-motion: reduce) { .dialog, .dialog[open] { transform: none; } }
