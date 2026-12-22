@@ -1,0 +1,40 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: antesala
+          POSTGRES_PASSWORD: antesala
+          POSTGRES_DB: antesala_test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U antesala" --health-interval 3s --health-retries 10
+    env:
+      DATABASE_URL: postgres://antesala:antesala@localhost:5432/antesala_test
+      SESSION_SECRET: only-for-the-automated-checks-0123456789
+      WEB_ORIGIN: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run db:migrate
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
