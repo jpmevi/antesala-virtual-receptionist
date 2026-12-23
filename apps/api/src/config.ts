@@ -10,6 +10,8 @@ const schema = z.object({
   DATABASE_URL_UNPOOLED: blank,
   WEB_ORIGIN: z.url().default('http://localhost:3000').transform((u) => new URL(u).origin),
   PORT: z.coerce.number().int().default(4000),
+  /** Set by Vercel. Each new instance would otherwise print every route. */
+  VERCEL: blank,
   MODEL_BASE_URL: blank,
   MODEL_API_KEY: blank,
   MODEL_NAME: blank,

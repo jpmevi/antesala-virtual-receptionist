@@ -10,12 +10,12 @@ import styles from './report-panel.module.css';
 import { money, sayMinute } from './time';
 
 /** Loads the report again whenever a conversation or an appointment changes. */
-export function useReport() {
+export function useReport(wanted = true) {
   const desk = useDesk();
   const [report, setReport] = useState<Report | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const signal = `${desk.visit}:${desk.appointments.length}:${desk.conversations.map((c) => c.updatedAt).join()}`;
-  const ready = desk.business !== null;
+  const ready = wanted && desk.business !== null;
   useEffect(() => {
     if (!ready) return;
     let gone = false;
@@ -30,6 +30,7 @@ export function HoursChart({ report, t, locale }: { report: Report; t: DeskWords
   const [active, setActive] = useState<number | null>(null);
   const max = Math.max(1, ...report.byHour.map((h) => h.open + h.closed));
   const shown = active === null ? null : report.byHour[active]!;
+  const describe = (h: Report['byHour'][number]) => `${sayMinute(h.hour * 60, locale)}: ${t.open} ${h.open}, ${t.closed} ${h.closed}`;
   return (
     <figure className={styles.chart}>
       <figcaption>
@@ -39,13 +40,25 @@ export function HoursChart({ report, t, locale }: { report: Report; t: DeskWords
           <li data-kind="closed">{t.closed}</li>
         </ul>
       </figcaption>
-      <div className={styles.bars} onPointerLeave={() => setActive(null)}>
+      <div
+        className={styles.bars}
+        onPointerMove={(event) => {
+          const box = event.currentTarget.getBoundingClientRect();
+          setActive(Math.min(23, Math.max(0, Math.floor(((event.clientX - box.left) / box.width) * 24))));
+        }}
+        onPointerLeave={() => setActive(null)}
+      >
         {report.byHour.map((h) => (
-          <button key={h.hour} type="button" tabIndex={h.open + h.closed ? 0 : -1} onPointerEnter={() => setActive(h.hour)} onFocus={() => setActive(h.hour)} onBlur={() => setActive(null)} aria-label={`${sayMinute(h.hour * 60, locale)}: ${t.open} ${h.open}, ${t.closed} ${h.closed}`}>
+          <div key={h.hour} data-active={active === h.hour || undefined}>
             {h.closed > 0 && <i data-kind="closed" style={{ blockSize: `${(h.closed / max) * 100}%` }} />}
             {h.open > 0 && <i data-kind="open" style={{ blockSize: `${(h.open / max) * 100}%` }} />}
-          </button>
+          </div>
         ))}
+        {/* One control for the whole chart: 24 separate bars would be too thin to touch. */}
+        <input
+          type="range" min={0} max={23} value={active ?? 12} aria-label={t.chart} aria-valuetext={describe(report.byHour[active ?? 12]!)}
+          onFocus={() => setActive((hour) => hour ?? 12)} onBlur={() => setActive(null)} onChange={(event) => setActive(Number(event.target.value))}
+        />
         {shown && (
           <p className={styles.tip} style={{ insetInlineStart: `${((shown.hour + 0.5) / 24) * 100}%` }} data-edge={shown.hour > 17 ? 'end' : shown.hour < 6 ? 'start' : undefined}>
             <strong>{sayMinute(shown.hour * 60, locale)}</strong>

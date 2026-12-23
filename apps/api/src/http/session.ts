@@ -11,7 +11,7 @@ type WithDesk = Request & { desk?: LoadedBusiness; cookies: Record<string, strin
 @Injectable()
 export class Sessions {
   private readonly key: Uint8Array;
-  constructor(@Inject(CONFIG) private readonly config: Config) {
+  constructor(@Inject(CONFIG) private readonly config: Config, @Inject(Businesses) private readonly businesses: Businesses) {
     this.key = new TextEncoder().encode(config.SESSION_SECRET);
   }
 
@@ -19,6 +19,16 @@ export class Sessions {
     const token = await new SignJWT({ b: businessId }).setProtectedHeader({ alg: 'HS256' }).setIssuedAt().setExpirationTime(`${SANDBOX_HOURS}h`).sign(this.key);
     const options: CookieOptions = { httpOnly: true, sameSite: 'lax', secure: this.config.WEB_ORIGIN.startsWith('https://'), path: '/api', maxAge: SANDBOX_HOURS * 3_600_000 };
     response.cookie(COOKIE, token, options);
+  }
+
+  /** The business of an earlier visit, or null when there is none or it has expired. */
+  async find(request: WithDesk): Promise<LoadedBusiness | null> {
+    try {
+      return await this.businesses.load(await this.read(request));
+    } catch (error) {
+      if (error instanceof Problem) return null;
+      throw error;
+    }
   }
 
   async read(request: WithDesk): Promise<string> {

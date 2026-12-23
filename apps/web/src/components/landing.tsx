@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Locale } from '@antesala/contracts';
 import { BUSINESS_KINDS } from '@antesala/contracts/kinds';
 import { ApiFailure, api } from '@/desk/api';
@@ -165,12 +165,19 @@ function AnswerEditor({ t }: { t: LandingWords }) {
 }
 
 export function NightDemo({ t, locale }: { t: LandingWords; locale: Locale }) {
-  const { report } = useReport();
-  if (!report) return <div className={styles.nightEmpty} aria-busy="true" />;
+  const place = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  const { report } = useReport(near);
+  // The report is far down the page, so it only loads, and only refreshes, while it is close to the screen.
+  useEffect(() => {
+    const watcher = new IntersectionObserver(([entry]) => setNear(entry!.isIntersecting), { rootMargin: '600px' });
+    watcher.observe(place.current!);
+    return () => watcher.disconnect();
+  }, []);
   return (
-    <>
-      <p className={styles.nightLead}>{leadText(report, t.report)}</p>
-      <HoursChart report={report} t={t.report} locale={locale} />
-    </>
+    <div ref={place} className={report ? undefined : styles.nightEmpty} aria-busy={!report}>
+      {report && <p className={styles.nightLead}>{leadText(report, t.report)}</p>}
+      {report && <HoursChart report={report} t={t.report} locale={locale} />}
+    </div>
   );
 }

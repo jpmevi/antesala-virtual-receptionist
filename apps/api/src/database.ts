@@ -6,7 +6,10 @@ export type Database = NodePgDatabase<typeof schema>;
 export const POOL = Symbol('POOL');
 export const DB = Symbol('DB');
 
-export const createPool = (connectionString: string, max = 10) => new Pool({ connectionString, max, idleTimeoutMillis: 20_000 });
+/** `require` already checks the certificate in this driver. Saying so by its name avoids a warning on every start. */
+export const verified = (url: string) => url.replace(/([?&]sslmode=)(?:prefer|require|verify-ca)\b/, '$1verify-full');
+
+export const createPool = (connectionString: string, max = 10) => new Pool({ connectionString: verified(connectionString), max, idleTimeoutMillis: 20_000 });
 export const createDb = (pool: Pool): Database => drizzle(pool, { schema });
 
 /** PostgreSQL's code for "this row breaks an exclusion rule": two appointments at the same time. */

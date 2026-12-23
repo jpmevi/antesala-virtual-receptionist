@@ -23,6 +23,24 @@ export function Bubbles({ messages, t }: { messages: (Bubble & { id?: number })[
   ));
 }
 
+/** What the page shows until the visitor's own business arrives: the same first screen, so nothing jumps. */
+function Opening({ c }: { c: DeskWords['chat'] }) {
+  return (
+    <section className={styles.chat} aria-label={c.title} aria-busy="true">
+      <header className={styles.head}>
+        <div><h2>{c.title}</h2><p>{c.status.assistant}</p></div>
+        <span className={styles.icon}>{Icons.mute}</span>
+      </header>
+      <ol className={styles.log}><Bubbles messages={[{ author: 'assistant', text: c.opening }]} t={c} /></ol>
+      <div className={styles.foot}>
+        <ul className={styles.suggestions}>{c.suggestions.clinic.map((s) => <li key={s}><button type="button" disabled>{s}</button></li>)}</ul>
+        <form><input placeholder={c.placeholder} aria-label={c.placeholder} disabled /><button type="button" className={styles.send} aria-label={c.send} disabled>{Icons.send}</button></form>
+        <p className={styles.engine}>{c.engine.rules}</p>
+      </div>
+    </section>
+  );
+}
+
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function Chat({ t, locale, playing, onPlayed }: { t: DeskWords; locale: Locale; playing?: boolean; onPlayed?: () => void }) {
@@ -116,7 +134,7 @@ export function Chat({ t, locale, playing, onPlayed }: { t: DeskWords; locale: L
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing]);
 
-  if (!business || !current) return <section className={styles.chat} aria-label={c.title} aria-busy="true" />;
+  if (!business || !current) return <Opening c={c} />;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -141,7 +159,7 @@ export function Chat({ t, locale, playing, onPlayed }: { t: DeskWords; locale: L
     <section className={styles.chat} aria-label={c.title}>
       <header className={styles.head}>
         <div>
-          <h3>{current.customerName ?? c.title}</h3>
+          <h2>{current.customerName ?? c.title}</h2>
           <p data-status={current.status}>{c.status[current.status]}</p>
         </div>
         <button type="button" className={styles.icon} aria-pressed={aloud} aria-label={c.readAloud} title={c.readAloud} onClick={() => setAloud(!aloud)}>{aloud ? Icons.sound : Icons.mute}</button>

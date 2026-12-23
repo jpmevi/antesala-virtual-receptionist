@@ -17,6 +17,7 @@ export const es: Dictionary = {
   chat: {
     title: 'Conversación',
     placeholder: 'Escribe como cliente',
+    opening: 'Hola, soy la recepcionista virtual de Dental Jacaranda. Puedo reservarte una cita o responder dudas sobre precios, horarios y ubicación. ¿Qué necesitas?',
     placeholderTeam: 'Escribe como el equipo',
     send: 'Enviar',
     speak: 'Hablar',

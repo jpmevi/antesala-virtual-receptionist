@@ -1,5 +1,5 @@
-import { Body, Controller, Delete, Get, Header, HttpCode, Inject, Ip, Param, ParseUUIDPipe, Patch, Post, Query, Res, Sse, UseGuards, type MessageEvent } from '@nestjs/common';
-import type { Response } from 'express';
+import { Body, Controller, Delete, Get, Header, HttpCode, Inject, Ip, Param, ParseUUIDPipe, Patch, Post, Query, Req, Res, Sse, UseGuards, type MessageEvent } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { concatMap, interval, map, merge, type Observable } from 'rxjs';
 import { sql } from 'drizzle-orm';
 import type { z } from 'zod';
@@ -32,16 +32,22 @@ export class PublicController {
     return { ok: true };
   }
 
-  /** Gives the visitor a private copy of an example business. */
+  /** Gives the visitor a private copy of an example business, or the one from an earlier visit. */
   @Post('sandbox')
-  async open(@Body(new Valid(openSandbox)) { kind, locale }: z.infer<typeof openSandbox>, @Ip() ip: string, @Res({ passthrough: true }) response: Response) {
+  async open(@Body(new Valid(openSandbox)) { kind, locale, resume }: z.infer<typeof openSandbox>, @Ip() ip: string, @Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    const earlier = resume ? await this.sessions.find(request) : null;
+    if (earlier?.business.locale === locale) {
+      const conversations = await this.conversations.list(earlier.business.id);
+      if (conversations.length) return { business: earlier.business, conversations };
+    }
+    kind = earlier?.business.kind ?? kind;
     await this.limits.use('sandbox', ip, 20, 3600);
     if (Math.random() < 0.05) await Promise.all([this.businesses.clean(), this.limits.clean()]);
     const id = await this.businesses.open(kind, locale);
     const desk = await this.businesses.load(id);
     const conversation = await this.conversations.start(desk);
     await this.sessions.give(response, id);
-    return { business: desk.business, conversation };
+    return { business: desk.business, conversations: [conversation] };
   }
 }
 
@@ -126,7 +132,9 @@ export class DeskController {
   @Sse('live')
   @Header('Cache-Control', 'no-cache, no-transform')
   @Header('X-Accel-Buffering', 'no')
-  stream(@Desk() { business }: LoadedBusiness): Observable<MessageEvent> {
+  async stream(@Desk() { business }: LoadedBusiness): Promise<Observable<MessageEvent>> {
+    // The answer starts once the database is listening, so nothing is missed in between.
+    await this.live.connect();
     const load = async (type: LiveEvent['type'], id: string): Promise<LiveEvent> => {
       if (type === 'appointment') return { type, appointment: await this.calendar.one(business.id, id) };
       if (type === 'conversation') return { type, conversation: await this.conversations.one(business.id, id) };

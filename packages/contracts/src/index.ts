@@ -107,7 +107,8 @@ export interface Report {
   services: { serviceId: string; appointments: number }[];
 }
 
-export const openSandbox = z.strictObject({ kind: z.enum(BUSINESS_KINDS), locale: z.enum(LOCALES) });
+/** With `resume`, a visitor who already has a copy in that language gets it back. */
+export const openSandbox = z.strictObject({ kind: z.enum(BUSINESS_KINDS), locale: z.enum(LOCALES), resume: z.boolean().default(false) });
 export const sendMessage = z.strictObject({ text: z.string().trim().min(1).max(500) });
 export const handOver = z.strictObject({ to: z.enum(['assistant', 'person']) });
 export const range = z.strictObject({ from: instant, to: instant });

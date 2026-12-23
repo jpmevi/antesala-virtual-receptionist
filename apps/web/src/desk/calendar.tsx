@@ -136,7 +136,7 @@ export function Calendar({ t, locale, editable = false }: { t: DeskWords; locale
     <section className={styles.calendar} aria-label={c.title}>
       <header className={styles.head}>
         <div className={styles.day}>
-          <h3>{sayDay(day, locale)}</h3>
+          <h2>{sayDay(day, locale)}</h2>
           <p>{hours.length ? count : c.closed}</p>
         </div>
         <div className={styles.controls}>

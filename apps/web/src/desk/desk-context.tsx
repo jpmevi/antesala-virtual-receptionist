@@ -26,6 +26,8 @@ interface DeskState {
   setBusiness(business: Business): void;
 }
 
+const HIDDEN_REST = 30_000;
+const IDLE_REST = 10 * 60_000;
 const Context = createContext<DeskState | null>(null);
 export function useDesk() {
   const value = useContext(Context);
@@ -74,71 +76,85 @@ export function DeskProvider({ locale, children }: { locale: Locale; children: R
     });
   }, []);
 
-  const open = useCallback(async (kind: BusinessKind) => {
+  const start = useCallback(async (kind: BusinessKind, resume: boolean, gone: () => boolean = () => false) => {
     setFailure(null);
     try {
-      const opened = await api.open(kind, locale);
+      const opened = await api.open(kind, locale, resume);
+      if (gone()) return;
       await loadAppointments();
+      if (gone()) return;
       setFresh(new Set());
       setBusiness(opened.business);
-      setConversations([opened.conversation]);
-      setCurrentId(opened.conversation.id);
+      setConversations(opened.conversations);
+      setCurrentId(opened.conversations[0]!.id);
       setVisit((n) => n + 1);
     } catch (error) {
-      setFailure(error instanceof ApiFailure ? error.code : 'server');
+      if (!gone()) setFailure(error instanceof ApiFailure ? error.code : 'server');
     }
   }, [locale, loadAppointments]);
+  const open = useCallback((kind: BusinessKind) => start(kind, false), [start]);
 
   // Coming back within a day finds the same copy, as long as the language matches.
   useEffect(() => {
     let gone = false;
-    void (async () => {
-      try {
-        const desk = await api.desk();
-        if (gone) return;
-        if (desk.business.locale !== locale || !desk.conversations.length) return void open(desk.business.kind);
-        await loadAppointments();
-        if (gone) return;
-        setBusiness(desk.business);
-        setConversations(desk.conversations);
-        setCurrentId(desk.conversations[0]!.id);
-        setVisit(1);
-      } catch (error) {
-        if (gone) return;
-        if (error instanceof ApiFailure && error.code === 'expired') await open('clinic');
-        else setFailure(error instanceof ApiFailure ? error.code : 'server');
-      }
-    })();
+    // The timer keeps a page that opens and closes at once from asking for two copies.
+    const timer = setTimeout(() => void start('clinic', true, () => gone));
     return () => {
       gone = true;
+      clearTimeout(timer);
     };
-  }, [locale, open, loadAppointments]);
+  }, [start]);
 
   useEffect(() => {
     if (!visit) return;
-    const source = new EventSource('/api/desk/live');
+    let source: EventSource | null = null;
     let dropped = false;
-    source.onopen = () => {
-      setOnline(true);
-      // Something may have changed while the connection was down.
-      if (dropped) {
-        void loadAppointments().catch(() => {});
-        void api.desk().then((desk) => desk.conversations.forEach(keepConversation)).catch(() => {});
-      }
-      dropped = false;
+    let rest: ReturnType<typeof setTimeout> | undefined;
+    const watch = () => {
+      if (source) return;
+      source = new EventSource('/api/desk/live');
+      source.onopen = () => {
+        setOnline(true);
+        // Something may have changed while the connection was down.
+        if (dropped) {
+          void loadAppointments().catch(() => {});
+          void api.desk().then((desk) => desk.conversations.forEach(keepConversation)).catch(() => {});
+        }
+        dropped = false;
+      };
+      source.onerror = () => {
+        dropped = true;
+        setOnline(false);
+      };
+      source.onmessage = ({ data }) => {
+        if (!data) return;
+        const event = JSON.parse(data as string) as LiveEvent;
+        if (event.type === 'appointment') keep(event.appointment);
+        else if (event.type === 'conversation') keepConversation(event.conversation);
+        else setBusiness(event.business);
+      };
     };
-    source.onerror = () => {
+    const stop = () => {
       dropped = true;
-      setOnline(false);
+      source?.close();
+      source = null;
     };
-    source.onmessage = ({ data }) => {
-      if (!data) return;
-      const event = JSON.parse(data as string) as LiveEvent;
-      if (event.type === 'appointment') keep(event.appointment);
-      else if (event.type === 'conversation') keepConversation(event.conversation);
-      else setBusiness(event.business);
+    // A forgotten tab should not keep the server and the database awake all night.
+    const active = () => {
+      clearTimeout(rest);
+      rest = setTimeout(stop, document.hidden ? HIDDEN_REST : IDLE_REST);
+      if (!document.hidden) watch();
     };
-    return () => source.close();
+    active();
+    const signs = ['pointerdown', 'pointermove', 'keydown', 'scroll'] as const;
+    signs.forEach((sign) => window.addEventListener(sign, active, { passive: true }));
+    document.addEventListener('visibilitychange', active);
+    return () => {
+      clearTimeout(rest);
+      signs.forEach((sign) => window.removeEventListener(sign, active));
+      document.removeEventListener('visibilitychange', active);
+      source?.close();
+    };
   }, [visit, keep, keepConversation, loadAppointments]);
 
   const value = useMemo<DeskState>(() => {

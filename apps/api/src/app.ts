@@ -53,5 +53,5 @@ export function configure(app: NestExpressApplication) {
 }
 
 export async function createApp(config: Config): Promise<INestApplication> {
-  return configure(await NestFactory.create<NestExpressApplication>(AppModule.with(config), new ExpressAdapter(), { bodyParser: false, logger: ['log', 'warn', 'error'] }));
+  return configure(await NestFactory.create<NestExpressApplication>(AppModule.with(config), new ExpressAdapter(), { bodyParser: false, logger: config.VERCEL ? ['warn', 'error'] : ['log', 'warn', 'error'] }));
 }

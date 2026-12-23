@@ -15,6 +15,8 @@ export const en = {
   chat: {
     title: 'Conversation',
     placeholder: 'Write as a customer',
+    /** The first thing the example clinic says, word for word. It shows while the page asks for the visitor's own copy. */
+    opening: "Hello, I'm the virtual receptionist at Dental Jacaranda. I can book you an appointment or answer questions about prices, hours and location. What do you need?",
     placeholderTeam: 'Write as the team',
     send: 'Send',
     speak: 'Speak',

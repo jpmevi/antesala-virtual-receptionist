@@ -21,7 +21,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 }
 
 export const api = {
-  open: (kind: string, locale: string) => call<{ business: Business; conversation: Conversation }>('POST', '/sandbox', { kind, locale }),
+  open: (kind: string, locale: string, resume = false) => call<{ business: Business; conversations: Conversation[] }>('POST', '/sandbox', { kind, locale, resume }),
   desk: () => call<{ business: Business; conversations: Conversation[] }>('GET', '/desk'),
   update: (change: object) => call<Business>('PATCH', '/desk', change),
   report: () => call<Report>('GET', '/desk/report'),

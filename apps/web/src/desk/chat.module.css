@@ -1,6 +1,6 @@
 .chat { display: flex; flex-direction: column; min-block-size: 0; min-inline-size: 0; background: var(--navy); color: #fff; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0.75rem 0.85rem 1.25rem; border-block-end: 1px solid var(--navy-line); }
-.head h3 { font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
+.head h2 { font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
 .head p { font-size: 0.875rem; color: var(--mist); }
 .head p[data-status='waiting'] { color: var(--coral-soft); }
 
@@ -25,7 +25,8 @@
 .log { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.85rem; scrollbar-width: thin; scrollbar-color: var(--navy-line) transparent; }
 .log:focus-visible { outline-offset: -3px; }
 .bubble { max-inline-size: 86%; align-self: flex-start; transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out); }
-@starting-style { .bubble { opacity: 0; transform: translateY(6px); } }
+/* The greeting is part of the page, so it does not wait to appear. */
+@starting-style { .bubble:not(:first-child) { opacity: 0; transform: translateY(6px); } }
 .bubble[data-follows] { margin-block-start: -0.5rem; }
 .bubble p { padding: 0.65rem 0.95rem; border-radius: 0.95rem; background: var(--navy-raised); line-height: 1.45; overflow-wrap: anywhere; white-space: pre-line; }
 .bubble[data-author='customer'] { align-self: flex-end; }
@@ -60,6 +61,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .bubble, .icon, .send, .suggestions button { transition: opacity 200ms ease; }
-  @starting-style { .bubble { transform: none; } }
+  @starting-style { .bubble:not(:first-child) { transform: none; } }
   .typing i { animation-duration: 2.4s; }
 }

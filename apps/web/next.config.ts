@@ -23,7 +23,7 @@ const policy = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: { agentUpgrade: false, inlineCss: true },
   transpilePackages: ['@antesala/contracts'],
   serverExternalPackages: ['@antesala/api'],
   // Either way the browser only talks to this origin. The session cookie stays first-party and no CORS is needed.

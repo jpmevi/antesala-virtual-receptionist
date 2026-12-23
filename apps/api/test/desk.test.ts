@@ -12,6 +12,7 @@ import { ModelBrain } from '../src/brain/model-brain.ts';
 import { emptyState, type BrainInput } from '../src/brain/state.ts';
 import { readConfig } from '../src/config.ts';
 import { DB, type Database } from '../src/database.ts';
+import { Live } from '../src/live.ts';
 import { sendDueReminders } from '../src/reminders.ts';
 import { appointments, reminders } from '../src/schema.ts';
 
@@ -34,7 +35,7 @@ afterAll(() => app.close());
 async function visit(kind = 'clinic', locale = 'es') {
   const opened = await request(app.getHttpServer()).post('/api/sandbox').set('Origin', origin).send({ kind, locale }).expect(201);
   const cookie = opened.headers['set-cookie']![0]!.split(';')[0]!;
-  const { business, conversation } = opened.body as { business: Business; conversation: Conversation };
+  const { business, conversations: [conversation] } = opened.body as { business: Business; conversations: [Conversation] };
   const call = (method: 'get' | 'post' | 'patch' | 'delete', path: string, body?: object) => request(app.getHttpServer())[method](`/api/desk${path}`).set('Origin', origin).set('Cookie', cookie).send(body);
   const say = async (text: string) => (await call('post', `/conversations/${conversation.id}/messages`, { text }).expect(201)).body as Conversation;
   /** A free weekday far from the sample appointments. */
@@ -127,6 +128,19 @@ describe('access', () => {
     await request(app.getHttpServer()).get('/api/desk').set('Cookie', 'antesala=forged').expect(401);
   });
 
+  it('gives a returning visitor the same business, in one request', async () => {
+    const { business, cookie, say } = await visit('salon');
+    await say('hola');
+    const back = (locale: string, session = cookie) => request(app.getHttpServer()).post('/api/sandbox').set('Origin', origin).set('Cookie', session).send({ kind: 'clinic', locale, resume: true }).expect(201);
+    const same = await back('es');
+    expect(same.body.business.id).toBe(business.id);
+    expect(same.body.conversations[0].messages.length).toBeGreaterThan(2);
+    expect(same.headers['set-cookie']).toBeUndefined();
+    const translated = await back('en');
+    expect(translated.body.business).toMatchObject({ kind: 'salon', locale: 'en' });
+    expect((await back('es', 'antesala=forged')).body.business.id).not.toBe(business.id);
+  });
+
   it('refuses other origins and unknown fields', async () => {
     const { cookie, call, conversation } = await visit();
     await request(app.getHttpServer()).post('/api/desk/conversations').set('Origin', 'https://evil.example').set('Cookie', cookie).expect(403);
@@ -203,3 +217,17 @@ describe('the language model', () => {
     expect(fetch).toHaveBeenCalledTimes(6);
   });
 });
+
+it('tells open screens about a change, and lets go of the database when the last one closes', async () => {
+  const { business, say } = await visit();
+  const live = app.get(Live);
+  await live.connect();
+  const seen: string[] = [];
+  const watching = live.of(business.id).subscribe(({ type }) => seen.push(type));
+  await say('hola');
+  await vi.waitFor(() => expect(seen).toContain('conversation'));
+  const open = async () => Number((await db.execute(sql`select count(*) as n from pg_stat_activity where datname = current_database() and query like 'listen %'`)).rows[0]!.n);
+  const before = await open();
+  watching.unsubscribe();
+  await vi.waitFor(async () => expect(await open()).toBeLessThan(before), { timeout: 7000, interval: 200 });
+}, 12_000);

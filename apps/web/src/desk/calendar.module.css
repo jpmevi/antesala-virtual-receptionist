@@ -1,7 +1,7 @@
 .calendar { display: flex; flex-direction: column; min-inline-size: 0; min-block-size: 0; background: #fff; }
 .blank { flex: 1; background: repeating-linear-gradient(#fff 0 calc(4rem - 1px), var(--line) calc(4rem - 1px) 4rem); opacity: 0.6; }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; padding: 0.85rem 1.1rem 0.75rem 1.5rem; }
-.head h3 { font-size: clamp(1.25rem, 1.8vw, 1.6rem); font-weight: 580; letter-spacing: -0.015em; }
+.head h2 { font-size: clamp(1.25rem, 1.8vw, 1.6rem); font-weight: 580; letter-spacing: -0.015em; }
 .head p { color: var(--slate); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 .controls { display: flex; align-items: center; gap: 0.35rem; }
 .arrow, .today { min-inline-size: 2.75rem; block-size: 2.75rem; display: grid; place-items: center; border: 0; border-radius: var(--radius); background: var(--ground); transition: transform 140ms var(--ease-out), background-color 160ms ease; }

@@ -2,13 +2,22 @@ import type { Hours, Locale } from '@antesala/contracts';
 
 /** Small time-zone helpers on top of Intl, so the browser does not download a date library. */
 const parts = new Map<string, Intl.DateTimeFormat>();
-function fields(date: Date, timeZone: string) {
+type Fields = Record<'year' | 'month' | 'day' | 'hour' | 'minute', string>;
+const known = new Map<string, Fields>();
+function fields(date: Date, timeZone: string): Fields {
+  // Splitting a date is slow, and the calendar asks for the same ones on every change.
+  const key = `${date.getTime()} ${timeZone}`;
+  const before = known.get(key);
+  if (before) return before;
   let format = parts.get(timeZone);
   if (!format) {
     format = new Intl.DateTimeFormat('en-CA', { timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
     parts.set(timeZone, format);
   }
-  return Object.fromEntries(format.formatToParts(date).map((p) => [p.type, p.value])) as Record<'year' | 'month' | 'day' | 'hour' | 'minute', string>;
+  const found = Object.fromEntries(format.formatToParts(date).map((p) => [p.type, p.value])) as Fields;
+  if (known.size > 5000) known.clear();
+  known.set(key, found);
+  return found;
 }
 
 /** Local date in the business, as yyyy-MM-dd. */
