@@ -2,7 +2,7 @@
 
 El cliente escribe o habla. La recepcionista responde con la información del negocio, busca un espacio libre y lo reserva. El dueño ve cómo se llena la agenda en la otra mitad de la pantalla y puede intervenir cuando quiera.
 
-[English version](README.md)
+**[Pruébala en vivo](https://antesala-desk.vercel.app/es)** · [English version](README.md)
 
 ![La conversación a la izquierda y la agenda con la nueva reserva a la derecha](docs/home.webp)
 

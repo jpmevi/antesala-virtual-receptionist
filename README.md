@@ -2,7 +2,7 @@
 
 A customer writes or speaks. The receptionist answers with the business's own information, finds a free time and books it. The owner watches the calendar fill up on the other half of the screen, and can step in at any moment.
 
-[Versión en español](README.es.md)
+**[Try it live](https://antesala-desk.vercel.app/en)** · [Versión en español](README.es.md)
 
 ![The conversation on the left, the calendar with the new booking on the right](docs/home.webp)
 
